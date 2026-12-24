@@ -21,3 +21,12 @@ self.addEventListener('fetch', e => {
     e.respondWith(caches.match(PAGE).then(c => c || net))
   } else if (FILES.includes(u)) e.respondWith(caches.match(u).then(c => c || fetch(e.request)))
 })
+// Нажали на уведомление: показываем Лолаграм и открываем нужный чат
+self.addEventListener('notificationclick', e => {
+  e.notification.close()
+  e.waitUntil((async () => {
+    const all = await self.clients.matchAll({ type: 'window' }), c = all.find(c => c.focused) || all[0]
+    if (!c) return self.clients.openWindow(PAGE)
+    await c.focus().catch(() => {}); c.postMessage({ open: e.notification.data?.fid })
+  })())
+})
